@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8eaf0">
+<title>你真的了解我嗎？友情測驗</title>
+<style>
+:root{--pink:#d991ad;--deep:#a85e7e;--ink:#654c59;--pale:#fff7fa}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:22px 14px;background:linear-gradient(145deg,#fff7fa,#f7e8f0 58%,#f1eafa);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:center}
+.wrap{width:min(100%,560px);background:#ffffffed;border:1px solid white;border-radius:28px;padding:25px 20px;box-shadow:0 18px 55px #a86d871f}
+.center{text-align:center}.eyebrow{font-size:11px;letter-spacing:3px;color:#bd829b}
+h1{font-size:clamp(26px,7vw,35px);color:var(--deep);margin:10px 0}
+.sub{line-height:1.8;color:#896f7c;margin:8px auto 22px;max-width:400px}
+.pill{display:inline-block;border-radius:30px;background:#fff0f5;color:#b57491;padding:7px 13px;font-size:12px}
+.progress{height:7px;background:#f5e4eb;border-radius:20px;overflow:hidden;margin:18px 0 22px}.bar{height:100%;width:0;background:linear-gradient(90deg,#e7a9c0,#bd88b7);transition:.3s}
+.qtop{display:flex;justify-content:space-between;align-items:center;color:#b17a92;font-size:13px;margin-bottom:12px}
+h2{font-size:21px;line-height:1.5;margin:10px 0 18px;color:#765568}
+.options{display:grid;gap:11px}
+.opt{width:100%;text-align:left;border:1.5px solid #f0dce5;border-radius:16px;padding:14px 15px;background:#fffafd;color:#765568;font:inherit;font-size:15px;cursor:pointer;transition:.15s}
+.opt:active{transform:scale(.99)}.opt.selected{border-color:#d58eaa;background:#fff0f5;box-shadow:0 0 0 2px #f8dce7}
+.opt .letter{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#f8e8ef;color:#b57491;margin-right:10px;font-size:12px;font-weight:700}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+button.primary,button.secondary{border:0;border-radius:99px;padding:12px 20px;font-size:14px;cursor:pointer}
+.primary{background:linear-gradient(100deg,#d991ad,#bd85b5);color:white;box-shadow:0 7px 16px #c78ca533}
+.secondary{background:#f8edf2;color:#a46c85}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hide{display:none!important}
+.result h2{font-size:27px;color:var(--deep)}
+.score{font-size:48px;font-weight:800;color:#bd7e9b;margin:10px}
+.resultbox{background:#fff5f8;border-radius:18px;padding:17px;text-align:left;line-height:1.8;margin:18px 0}
+.review{border-top:1px solid #f2dfe7;padding:12px 0;text-align:left;font-size:14px;line-height:1.7}
+.good{color:#559477}.bad{color:#c16f7b}
+.note{font-size:12px;color:#b18b9c;margin-top:18px;text-align:center}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section id="intro" class="center">
+  <div class="eyebrow">A FRIENDSHIP CHALLENGE</div>
+  <h1>你真的了解我嗎？💗</h1>
+  <div class="pill">友情小測驗 · 8 題</div>
+  <p class="sub">巧克力、冬天、韓團……<br>這些關於我的小事，你到底記得多少？<br>來測試一下你是不是真的懂我！</p>
+  <button class="primary" id="start">開始測驗 ✨</button>
+  <p class="note">憑印象作答就好，不可以偷看答案喔！</p>
+</section>
+
+<section id="quiz" class="hide">
+  <div class="qtop"><span id="counter">第 1 / 8 題</span><span id="scoreHint">答對越多越了解我！</span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <h2 id="question"></h2>
+  <div class="options" id="options"></div>
+  <div class="actions">
+    <button class="secondary" id="back">上一題</button>
+    <button class="primary" id="next" disabled>下一題 →</button>
+  </div>
+</section>
+
+<section id="result" class="result center hide">
+  <div class="eyebrow">YOUR FRIENDSHIP RESULT</div>
+  <h1>測驗完成！🎀</h1>
+  <div class="score" id="score"></div>
+  <h2 id="headline"></h2>
+  <p id="summary" class="sub"></p>
+  <div class="resultbox" id="review"></div>
+  <button class="primary" id="retry">再測一次 ↻</button>
+  <p class="note">謝謝你願意花時間了解我！不管分數多少，能當朋友我都很開心 💗</p>
+</section>
+</main>
+<script>
+const data=[
+ {q:"我最喜歡吃什麼甜食？",a:["巧克力","草莓蛋糕","布丁","抹茶餅乾"],c:0,why:"你最喜歡的是巧克力！🍫"},
+ {q:"我可以接受吃辣嗎？",a:["超級能吃辣","微辣還可以","不吃辣","只吃麻辣鍋"],c:2,why:"你不吃辣！🌶️"},
+ {q:"我的星座是什麼？",a:["天秤座","天蠍座","射手座","處女座"],c:1,why:"你的星座是天蠍座！♏"},
+ {q:"我最喜歡哪個季節？",a:["春天","夏天","秋天","冬天"],c:3,why:"你最喜歡冬天！❄️"},
+ {q:"我平常最喜歡的興趣之一是什麼？",a:["追韓團","看足球賽","研究料理","收集郵票"],c:0,why:"你很喜歡追韓團！🎤"},
+ {q:"我最喜歡的韓團明星是誰？",a:["金道勳","申惟","崔秀彬","崔然竣"],c:1,why:"你最喜歡的韓團明星是申惟！💗"},
+ {q:"我最喜歡的日漫是哪一部？",a:["排球少年","難以承受的悸動是戀愛嗎","夏目友人帳","戀與嘘"],c:1,why:"你最喜歡的日漫是《難以承受的悸動是戀愛嗎》！📖"},
+ {q:"我最喜歡的 CP 是哪一組？",a:["申惟 × 金道勳","申惟 × 崔秀彬","金道勳 × 崔然竣","申惟 × 然竣"],c:0,why:"你的本命 CP 是申惟 × 金道勳！✨"}
+];
+let current=0,answers=Array(data.length).fill(null);
+const $=id=>document.getElementById(id);
+function showQuestion(){
+ const d=data[current];$("counter").textContent=`第 ${current+1} / ${data.length} 題`;
+ $("bar").style.width=(current/data.length*100)+"%";$("question").textContent=d.q;
+ $("options").innerHTML="";
+ d.a.forEach((label,i)=>{
+  const b=document.createElement("button");b.className="opt"+(answers[current]===i?" selected":"");
+  b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span>${label}`;
+  b.onclick=()=>{answers[current]=i;showQuestion();};$("options").appendChild(b);
+ });
+ $("back").disabled=current===0;$("next").disabled=answers[current]===null;
+ $("next").textContent=current===data.length-1?"看測驗結果 💌":"下一題 →";
+}
+function finish(){
+ let total=answers.reduce((s,a,i)=>s+(a===data[i].c?1:0),0);
+ $("quiz").classList.add("hide");$("result").classList.remove("hide");
+ $("score").textContent=`${total} / ${data.length}`;
+ let h,s;
+ if(total===8){h="根本是我的知己！🥹";s="滿分！看來我的喜好你都記得清清楚楚，這份友情默契也太好了吧！"}
+ else if(total>=6){h="你真的很了解我！💗";s="答得很好耶！看來平常有認真聽我分享，很多關於我的小事你都記得。"}
+ else if(total>=3){h="還有一點點要補課喔！🌷";s="有些事情你記得，有些事情可能忘記啦。以後要多聽我分享！"}
+ else{h="我們是不是要多聊天了！😂";s="看來還有很多關於我的小秘密等你發現，下次再來挑戰一次！"}
+ $("headline").textContent=h;$("summary").textContent=s;
+ $("review").innerHTML=data.map((d,i)=>`<div class="review"><b>${i+1}. ${d.q}</b><br><span class="${answers[i]===d.c?"good":"bad"}">${answers[i]===d.c?"✓ 答對了！":"✗ 這題答錯囉！"}</span> ${d.why}</div>`).join("");
+}
+$("start").onclick=()=>{$("intro").classList.add("hide");$("quiz").classList.remove("hide");showQuestion();};
+$("next").onclick=()=>{if(current<data.length-1){current++;showQuestion();}else finish();};
+$("back").onclick=()=>{if(current>0){current--;showQuestion();}};
+$("retry").onclick=()=>{current=0;answers=Array(data.length).fill(null);$("result").classList.add("hide");$("intro").classList.remove("hide");$("bar").style.width="0";};
+</script>
+</body>
+</html>
